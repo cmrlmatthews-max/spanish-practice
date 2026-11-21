@@ -39,7 +39,11 @@ window.SP = window.SP || {};
     var button = document.createElement('button');
     button.type = 'button';
     button.className = 'lc-choice';
-    button.setAttribute('aria-label', ctx.t('lcOption', { n: number }));
+    // The name holds the English label of the picture, for example "Picture 1: airplane".
+    // A sighted user sees the same information in the picture. The exercise plays Spanish audio.
+    var name = ctx.t('lcOption', { n: number });
+    if (choice.label) { name += ': ' + choice.label; }
+    button.setAttribute('aria-label', name);
 
     var img = document.createElement('img');
     img.className = 'lc-image';

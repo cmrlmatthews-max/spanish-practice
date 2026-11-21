@@ -1,6 +1,8 @@
 /* app.js - screens and navigation.
  * The page address (hash) selects the screen:
- *   #profile, #lessons, #lesson/<lessonId>, #settings
+ *   #profile, #lessons, #lesson/<lessonId>, #lesson/<lessonId>?ex=<n>, #settings
+ * The part after "?" is only a hint for the exercise number. The runner writes it.
+ * The shared script (/shared-ui/shell.js) is optional. Every call to window.SharedUI is guarded.
  * The code never logs the Azure key. The key is never put back in the page.
  */
 window.SP = window.SP || {};
@@ -51,16 +53,57 @@ window.SP = window.SP || {};
 
   // ---------- Navigation ----------
 
-  // Read the page address. Return {name, id}.
+  // Read the page address. Return {name, id, ex}. ex is the exercise number from "?ex=n", or 0.
   function parseHash() {
     var h = location.hash.replace(/^#/, '');
+    var ex = 0;
+    var q = h.indexOf('?');
+    if (q !== -1) {
+      var match = /(?:^|&)ex=(\d+)(?:&|$)/.exec(h.slice(q + 1));
+      if (match) { ex = parseInt(match[1], 10); }
+      h = h.slice(0, q);
+    }
     if (h.indexOf('lesson/') === 0) {
       var id = h.slice(7);
       try { id = decodeURIComponent(id); } catch (e) { /* keep the raw text */ }
-      return { name: 'lesson', id: id };
+      return { name: 'lesson', id: id, ex: ex };
     }
-    if (h === 'profile' || h === 'lessons' || h === 'settings') { return { name: h, id: '' }; }
-    return { name: '', id: '' };
+    if (h === 'profile' || h === 'lessons' || h === 'settings') { return { name: h, id: '', ex: 0 }; }
+    return { name: '', id: '', ex: 0 };
+  }
+
+  // The interface text for the name of each screen, used in the page title.
+  var SCREEN_TITLE_KEYS = { profile: 'chooseProfile', lessons: 'lessons', settings: 'settings' };
+
+  // The heading that takes focus on each screen.
+  function screenHeading(name) {
+    if (name === 'lesson') { return $('lesson-title'); }
+    return document.querySelector('#screen-' + name + ' h1');
+  }
+
+  // Move focus to an element that is not a control. SharedUI.focusTo does it when it is there.
+  function focusHeading(el) {
+    if (!el) { return; }
+    if (window.SharedUI && typeof window.SharedUI.focusTo === 'function') { window.SharedUI.focusTo(el); return; }
+    el.setAttribute('tabindex', '-1');
+    try { el.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  }
+
+  // The last route that the user saw. A redraw of the same route keeps the focus and the scroll position.
+  var lastRouteKey = '';
+
+  // Set the page title, and on a real route change move focus to the heading and scroll to the top.
+  function announceRoute(name, lessonId, lessonTitle) {
+    var screenName = (name === 'lesson') ? lessonTitle : t(SCREEN_TITLE_KEYS[name]);
+    document.title = screenName + ' \u00B7 ' + SP.t('appTitle', lang());
+    var key = name + '/' + (lessonId || '');
+    var changed = (key !== lastRouteKey);
+    var first = (lastRouteKey === '');
+    lastRouteKey = key;
+    if (!changed) { return; }
+    window.scrollTo(0, 0);
+    // On the first draw the page has just loaded. Leave the focus at the start of the page.
+    if (!first) { focusHeading(screenHeading(name)); }
   }
 
   // Go to a screen. Draw it again if the address does not change.
@@ -73,11 +116,12 @@ window.SP = window.SP || {};
     try { history.replaceState(null, '', '#' + hash); } catch (e) { /* ignore */ }
   }
 
-  // Show one screen and hide the others.
-  function showScreen(name) {
+  // Show one screen and hide the others. For a lesson, give the lesson id and title.
+  function showScreen(name, lessonId, lessonTitle) {
     currentScreen = name;
     if (name !== 'lesson') { SP.runner.close(); }
     SCREENS.forEach(function (s) { $('screen-' + s).hidden = (s !== name); });
+    announceRoute(name, lessonId, lessonTitle);
   }
 
   // Fill all texts with a data-t attribute in the current language.
@@ -121,7 +165,7 @@ window.SP = window.SP || {};
     var mine = SP.lessons.forProfile(lessonData.lessons, id);
     var lesson = mine.filter(function (l) { return l.lessonId === lessonId; })[0];
     if (!lesson) { fixHash('lessons'); renderLessons(); return; }
-    renderLesson(lesson, id);
+    renderLesson(lesson, id, parseHash().ex);
   }
 
   // ---------- Profile screen ----------
@@ -206,13 +250,13 @@ window.SP = window.SP || {};
   // ---------- Lesson screen ----------
 
   // Show one lesson. The runner draws the start view, the exercises, and the end.
-  function renderLesson(lesson) {
-    showScreen('lesson');
+  function renderLesson(lesson, id, hashEx) {
     $('lesson-title').textContent = lesson.title;
     var en = $('lesson-title-en');
     en.hidden = (lang() !== 'en');
     en.textContent = lesson.titleEn;
-    SP.runner.open(lesson, profileId());
+    showScreen('lesson', lesson.lessonId, lesson.title);
+    SP.runner.open(lesson, profileId(), hashEx);
   }
 
   // ---------- Settings screen ----------
@@ -357,8 +401,21 @@ window.SP = window.SP || {};
     window.addEventListener('hashchange', function () { render(false); });
   }
 
+  // Put the link back to the Learn hub at the top of the profile screen and the lesson list.
+  function addHubLinks() {
+    if (!window.SharedUI || typeof window.SharedUI.hubLink !== 'function') { return; }
+    ['hub-slot-profile', 'hub-slot-lessons'].forEach(function (slotId) {
+      var slot = $(slotId);
+      if (slot && !slot.firstChild) { slot.appendChild(window.SharedUI.hubLink()); }
+    });
+  }
+
   // Start the tool.
   function init() {
+    if (window.SharedUI && typeof window.SharedUI.init === 'function') {
+      try { window.SharedUI.init({ module: 'spanish-practice', title: 'Spanish practice' }); } catch (e) { /* the tool works without it */ }
+    }
+    addHubLinks();
     $('banner-storage').hidden = SP.storage.isAvailable();
     wireEvents();
     render(true);

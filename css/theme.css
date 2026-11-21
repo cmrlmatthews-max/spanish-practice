@@ -1,0 +1,65 @@
+/* Spanish practice - theme for the shared tokens.
+   Load this file after /shared-ui/tokens.css and before css/styles.css.
+   The tool has one color scheme: ink on paper. <html> sets data-scheme="light".
+
+   Palette: paper, ink, rosa, marigold, cobalt. Green, yellow, and red keep their meaning
+   (pass, word score 60 to 79, fail). Never use them for decoration.
+   The contract check is: node /shared-ui/check/contrast.mjs tokens.css theme.css */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces and lines. */
+  --bg: #F6F1E8;               /* paper */
+  --surface: #F6F1E8;
+  --surface-raised: #FFFFFF;
+  --border: #D5D1C9;           /* decorative edge */
+  --border-control: #1A1A1A;   /* ink edge of a control */
+
+  /* Text. */
+  --text: #1A1A1A;             /* ink */
+  --text-muted: #5B5650;
+  --text-faint: #5B5650;       /* the tool has no fainter text than muted */
+
+  /* Accent: rosa mexicano. White text on rosa is 4.88 to 1.
+     The old rosa (#E4007C) gave 4.58 to 1 at 12 px, which passed by a small margin. */
+  --accent: #DC0076;
+  --accent-text: #C4006C;      /* rosa that is safe as text on paper and on white */
+  --on-accent: #FFFFFF;
+
+  /* Meaning colors. */
+  --success: #1A7F37;          /* darker than the old #1E8E3E so that white text reaches 4.5 to 1 */
+  --on-success: #FFFFFF;
+  --warning: #F4A11D;          /* marigold */
+  --on-warning: #1A1A1A;
+  --danger: #D93025;
+  --danger-text: #C0281F;      /* the old #D93025 gave 4.24 to 1 as text on paper */
+  --on-danger: #FFFFFF;
+
+  /* Focus: an ink ring with a white inner line. It shows on paper, cobalt, rosa, and marigold. */
+  --focus: #1A1A1A;
+  --focus-inner: #FFFFFF;
+  --scrim: rgba(26, 26, 26, 0.5);
+
+  /* Module colors. They point at the roles where a role exists. */
+  --paper: var(--bg);
+  --ink: var(--text);
+  --rosa: var(--accent);
+  --marigold: var(--warning);
+  --cobalt: #1E40AF;           /* bars and the Casey block; white on cobalt is 8.72 to 1 */
+  --muted: var(--text-muted);
+  --green: var(--success);
+  --yellow: #F2B600;           /* word score 60 to 79; text on it is ink */
+  --red: var(--danger);
+  --warn-bg: #FFE9A8;          /* warning boxes: a tint of marigold */
+  --ink-faint: rgba(26, 26, 26, 0.15);
+  --track: #1A1A1A;            /* progress track: ink, 15.5 to 1 on paper; rosa fill is 3.6 to 1 on it */
+
+  /* Type. */
+  --font-display: "Anton", Impact, "Arial Narrow Bold", sans-serif;
+
+  /* Shape: the look has square corners and hard shadows. */
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+}

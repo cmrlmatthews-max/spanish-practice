@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-scheme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -13,6 +13,10 @@
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="preload" href="fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- Shared design tokens and base rules, then the module theme, then the module styles. -->
+  <link rel="stylesheet" href="/shared-ui/tokens.css">
+  <link rel="stylesheet" href="/shared-ui/base.css">
+  <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/styles.css">
   <title>Spanish practice</title>
 </head>
@@ -23,7 +27,15 @@
 
   <!-- Screen 1: choose a profile. -->
   <section id="screen-profile" hidden>
-    <h1 data-t="appTitle"></h1>
+    <header class="topbar">
+      <div class="topbar-id">
+        <h1 data-t="appTitle"></h1>
+      </div>
+      <div class="topbar-actions">
+        <!-- app.js puts the link back to the Learn hub here. -->
+        <div class="hub-slot" id="hub-slot-profile"></div>
+      </div>
+    </header>
     <!-- Decorative masthead word and a strip of cut paper (CSS only). -->
     <p class="masthead-word" aria-hidden="true" lang="es">Español</p>
     <div class="papel-picado" aria-hidden="true"></div>
@@ -42,7 +54,11 @@
         <h1 data-t="appTitle"></h1>
         <p id="lessons-profile" class="note"></p>
       </div>
-      <button type="button" id="btn-settings" class="secondary" data-t="settings"></button>
+      <div class="topbar-actions">
+        <!-- app.js puts the link back to the Learn hub here. -->
+        <div class="hub-slot" id="hub-slot-lessons"></div>
+        <button type="button" id="btn-settings" class="secondary" data-t="settings"></button>
+      </div>
     </header>
     <!-- Decorative masthead word and a strip of cut paper (CSS only). -->
     <p class="masthead-word" aria-hidden="true" lang="es">Español</p>
@@ -118,6 +134,8 @@
   </section>
 </main>
 
+<!-- The shared script defines window.SharedUI. The tool still works if this file does not load. -->
+<script src="/shared-ui/shell.js"></script>
 <script src="js/config.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/text.js"></script>

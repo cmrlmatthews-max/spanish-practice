@@ -167,6 +167,41 @@ window.SP = window.SP || {};
     return saveProfile(id, data);
   }
 
+  // ---------- Position inside a lesson ----------
+  // One new name per profile: "spanish-position-<profile>". The value is JSON: {"<lessonId>": index}.
+  // The index counts from 0. The progress and the backup do not change.
+
+  // Return the saved map of positions for a profile.
+  function readPositions(id) {
+    var data = null;
+    try { data = JSON.parse(read(PREFIX + 'position-' + id)); } catch (e) { data = null; }
+    return isPlainObject(data) ? data : {};
+  }
+
+  // Return the saved exercise index of a lesson, or null if none is saved.
+  function getPosition(id, lessonId) {
+    if (!isProfile(id)) { return null; }
+    var value = readPositions(id)[lessonId];
+    return (typeof value === 'number' && isFinite(value) && value >= 0 && Math.floor(value) === value) ? value : null;
+  }
+
+  // Save the exercise index of a lesson. Return true if the write worked.
+  function setPosition(id, lessonId, index) {
+    if (!isProfile(id)) { return false; }
+    var data = readPositions(id);
+    data[lessonId] = index;
+    return write(PREFIX + 'position-' + id, JSON.stringify(data));
+  }
+
+  // Forget the saved exercise index of a lesson.
+  function clearPosition(id, lessonId) {
+    if (!isProfile(id)) { return false; }
+    var data = readPositions(id);
+    if (!Object.prototype.hasOwnProperty.call(data, lessonId)) { return true; }
+    delete data[lessonId];
+    return write(PREFIX + 'position-' + id, JSON.stringify(data));
+  }
+
   // ---------- Backup ----------
 
   // Build the backup object. It never holds the key or the region.
@@ -265,6 +300,9 @@ window.SP = window.SP || {};
     setExplanationLang: setExplanationLang,
     getProgress: getProgress,
     updateExercise: updateExercise,
+    getPosition: getPosition,
+    setPosition: setPosition,
+    clearPosition: clearPosition,
     makeBackup: makeBackup,
     downloadBackup: downloadBackup,
     readBackup: readBackup,
