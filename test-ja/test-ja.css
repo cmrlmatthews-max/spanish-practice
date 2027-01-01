@@ -1,0 +1,22 @@
+/* Japanese test page - only the rules that ../test/test.css does not have. */
+
+input, select, summary { min-height: 44px; }
+
+summary { padding: 10px 0; cursor: pointer; }
+
+.romaji { font-size: 1.8rem; line-height: 1.25; overflow-wrap: break-word; }
+
+.english { margin: 0; color: var(--muted); }
+
+.nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+
+.word { min-height: 44px; min-width: 44px; }
+
+table.check { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 8px; font-size: 0.9rem; }
+table.check th, table.check td { padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: break-word; }
+table.check th { text-align: left; font-weight: 400; }
+table.check td { text-align: right; font-weight: 700; }
+table.check th:first-child { width: 46%; }
+table.check thead th { font-weight: 600; }
+table.check thead th + th { text-align: right; }
+table.check tfoot th { font-weight: 700; }
